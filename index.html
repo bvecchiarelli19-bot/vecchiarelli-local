@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benjamin Vecchiarelli — Local search for contractors</title>
+<meta name="description" content="Websites and Google Business Profiles for residential contractors in southeastern Pennsylvania. Fixed price, two weeks, you own everything.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Public+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FBFBF9;
+  --carbon:#EAEDE4;
+  --ink:#15181A;
+  --ink-soft:#5C625F;
+  --rule:#CBD1C6;
+  --rule-hard:#15181A;
+  --flag:#B93A16;
+  --field:#1D4E45;
+
+  --display:'Archivo',system-ui,sans-serif;
+  --body:'Public Sans',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+
+  --pad:clamp(18px,5vw,44px);
+  --maxw:940px;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--body);
+  font-size:16px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--flag);outline-offset:3px}
+
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad)}
+
+/* ---------- form-sheet chrome ---------- */
+.sheet{
+  border-left:1px solid var(--rule);
+  border-right:1px solid var(--rule);
+  max-width:var(--maxw);
+  margin:0 auto;
+  background:var(--paper);
+}
+
+.eyebrow{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+  margin:0;
+}
+
+/* ---------- masthead ---------- */
+.mast{
+  border-bottom:2px solid var(--rule-hard);
+  padding:22px 0 16px;
+}
+.mast-row{
+  display:flex;flex-wrap:wrap;gap:10px 28px;
+  align-items:baseline;justify-content:space-between;
+}
+.mast h1{
+  font-family:var(--display);
+  font-weight:800;
+  font-size:clamp(21px,3.4vw,27px);
+  letter-spacing:-.02em;
+  margin:0;
+  line-height:1.1;
+}
+.mast .meta{
+  font-family:var(--mono);
+  font-size:11.5px;
+  letter-spacing:.05em;
+  color:var(--ink-soft);
+  text-transform:uppercase;
+}
+
+/* ---------- hero ---------- */
+.hero{padding:clamp(44px,9vw,86px) 0 clamp(38px,7vw,66px);border-bottom:1px solid var(--rule)}
+.hero h2{
+  font-family:var(--display);
+  font-weight:800;
+  font-size:clamp(30px,6.4vw,52px);
+  line-height:1.06;
+  letter-spacing:-.03em;
+  margin:16px 0 0;
+  max-width:19ch;
+}
+.hero h2 em{font-style:normal;color:var(--flag)}
+.hero p{
+  margin:22px 0 0;
+  max-width:54ch;
+  font-size:clamp(16px,2vw,18px);
+  color:var(--ink-soft);
+}
+
+/* ---------- section scaffold ---------- */
+.sec{padding:clamp(40px,7vw,68px) 0;border-bottom:1px solid var(--rule)}
+.sec-head{
+  display:flex;align-items:baseline;gap:14px;
+  border-bottom:1px solid var(--rule);
+  padding-bottom:10px;margin-bottom:clamp(24px,4vw,36px);
+}
+.sec-head h3{
+  font-family:var(--display);
+  font-weight:600;
+  font-size:15px;
+  letter-spacing:.03em;
+  margin:0;
+  text-transform:uppercase;
+}
+
+/* ---------- ledger (signature) ---------- */
+.job{
+  font-family:var(--mono);
+  font-size:12px;
+  letter-spacing:.04em;
+  color:var(--ink-soft);
+  text-transform:uppercase;
+  margin:0 0 4px;
+}
+.client{
+  font-family:var(--display);
+  font-weight:800;
+  font-size:clamp(24px,4.2vw,34px);
+  letter-spacing:-.02em;
+  margin:0 0 28px;
+}
+
+.ledger{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:14px}
+.ledger caption{
+  caption-side:top;text-align:left;
+  font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-soft);
+  padding-bottom:8px;
+}
+.ledger th{
+  text-align:left;font-weight:600;font-size:11px;
+  letter-spacing:.14em;text-transform:uppercase;
+  padding:0 0 9px;border-bottom:1px solid var(--rule-hard);
+}
+.ledger th.b{color:var(--flag)}
+.ledger th.a{color:var(--field)}
+.ledger td{
+  padding:13px 0;
+  border-bottom:1px solid var(--rule);
+  vertical-align:baseline;
+}
+.ledger .item{
+  font-family:var(--body);font-size:15px;
+  width:42%;padding-right:16px;
+}
+.ledger .before{width:29%;color:var(--flag);position:relative;padding-right:16px}
+.ledger .after{width:29%;color:var(--field);font-weight:600}
+.ledger tr:last-child td{border-bottom:1px solid var(--rule-hard)}
+
+/* the redline: one orchestrated moment, tied to meaning */
+.before .strike{position:relative;display:inline-block}
+.before .strike::after{
+  content:"";position:absolute;left:-3px;top:52%;height:1.5px;
+  background:var(--flag);width:0;
+  transform-origin:left center;
+  transition:width .5s cubic-bezier(.2,.7,.3,1);
+  transition-delay:var(--d,0ms);
+}
+.ledger.marked .before .strike::after{width:calc(100% + 6px)}
+
+.num{font-size:19px;font-weight:600;letter-spacing:-.01em}
+
+.window{
+  font-family:var(--mono);font-size:12px;color:var(--ink-soft);
+  margin:16px 0 0;line-height:1.6;
+}
+
+/* ---------- quote ---------- */
+.quote{
+  margin:clamp(30px,5vw,44px) 0 0;
+  padding:24px 0 0;
+  border-top:1px solid var(--rule);
+}
+.quote blockquote{
+  margin:0;font-size:clamp(17px,2.3vw,20px);line-height:1.5;
+  max-width:56ch;
+}
+.quote cite{
+  display:block;margin-top:14px;font-style:normal;
+  font-family:var(--mono);font-size:12px;letter-spacing:.05em;
+  color:var(--ink-soft);text-transform:uppercase;
+}
+
+/* ---------- scope list ---------- */
+.scope{list-style:none;margin:0;padding:0}
+.scope li{
+  display:grid;grid-template-columns:1fr;gap:3px;
+  padding:15px 0;border-bottom:1px solid var(--rule);
+}
+.scope .l{font-family:var(--display);font-weight:600;font-size:16px}
+.scope .d{color:var(--ink-soft);font-size:14.5px;max-width:62ch}
+
+.totals{
+  margin-top:26px;background:var(--carbon);
+  border:1px solid var(--rule);padding:22px var(--pad);
+}
+.totals dl{margin:0;display:grid;gap:12px}
+.totals .row{
+  display:flex;justify-content:space-between;align-items:baseline;
+  gap:18px;font-family:var(--mono);font-size:13.5px;
+}
+.totals dt{color:var(--ink-soft);letter-spacing:.04em;text-transform:uppercase;font-size:11.5px}
+.totals dd{margin:0;font-weight:600}
+.totals .row.big dd{font-size:23px;letter-spacing:-.02em}
+.totals .note{
+  font-family:var(--body);font-size:13.5px;color:var(--ink-soft);
+  margin:16px 0 0;padding-top:14px;border-top:1px solid var(--rule);
+  max-width:60ch;
+}
+
+/* ---------- contact ---------- */
+.contact{padding:clamp(40px,7vw,66px) 0 clamp(52px,8vw,80px)}
+.contact h3{
+  font-family:var(--display);font-weight:800;
+  font-size:clamp(24px,4vw,32px);letter-spacing:-.02em;margin:14px 0 0;
+}
+.contact p{color:var(--ink-soft);max-width:52ch;margin:14px 0 26px}
+.lines{display:flex;flex-wrap:wrap;gap:12px 34px;font-family:var(--mono);font-size:15px}
+.lines a{
+  text-decoration:none;border-bottom:1.5px solid var(--flag);
+  padding-bottom:2px;font-weight:500;
+}
+.lines a:hover{background:var(--carbon)}
+
+footer{
+  border-top:2px solid var(--rule-hard);
+  padding:16px 0 34px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.06em;
+  color:var(--ink-soft);text-transform:uppercase;
+}
+
+@media (min-width:620px){
+  .scope li{grid-template-columns:230px 1fr;gap:24px}
+}
+@media (max-width:520px){
+  .ledger{font-size:13px}
+  .ledger .item{width:44%;font-size:14px}
+  .ledger .before,.ledger .after{width:28%}
+  .num{font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){
+  .before .strike::after{transition:none}
+  .ledger.marked .before .strike::after{width:calc(100% + 6px)}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <header class="mast">
+    <div class="wrap mast-row">
+      <h1>Benjamin Vecchiarelli</h1>
+      <div class="meta">Local search for contractors &middot; Ambler, PA</div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">What this is</p>
+      <h2>Most contractors don't lose work to better contractors. They lose it to the one <em>Google shows first</em>.</h2>
+      <p>I build the website and Google presence for residential contractors in southeastern Pennsylvania. Fixed price, two weeks, and every account ends up in your name. One page, so you can see exactly what that means.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec-head"><h3>Recent job</h3></div>
+
+      <p class="job">Glenside, PA &middot; Landscaping &amp; hardscaping</p>
+      <p class="client">Lavin Landscaping</p>
+
+      <table class="ledger" id="ledger">
+        <caption>Before &rarr; after</caption>
+        <thead>
+          <tr>
+            <th scope="col">Item</th>
+            <th scope="col" class="b">Before</th>
+            <th scope="col" class="a">After</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="item">Website</td>
+            <td class="before"><span class="strike" style="--d:0ms">None</span></td>
+            <td class="after">Live</td>
+          </tr>
+          <tr>
+            <td class="item">Google Business Profile</td>
+            <td class="before"><span class="strike" style="--d:70ms">None</span></td>
+            <td class="after">Verified</td>
+          </tr>
+          <tr>
+            <td class="item">Directory listings</td>
+            <td class="before"><span class="strike" style="--d:140ms">1 thin page</span></td>
+            <td class="after">Consistent</td>
+          </tr>
+          <tr>
+            <td class="item">Calls from Google</td>
+            <td class="before"><span class="strike num" style="--d:210ms">0</span></td>
+            <td class="after"><span class="num">8</span></td>
+          </tr>
+          <tr>
+            <td class="item">Website visits</td>
+            <td class="before"><span class="strike num" style="--d:280ms">0</span></td>
+            <td class="after"><span class="num">26</span></td>
+          </tr>
+          <tr>
+            <td class="item">Profile interactions</td>
+            <td class="before"><span class="strike num" style="--d:350ms">0</span></td>
+            <td class="after"><span class="num">166</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p class="window">
+        Measured 27 Jun &ndash; 22 Jul 2026, the first 25 days after launch.<br>
+        Source: Google Business Profile Performance. Peak season, small sample, reported as-is.
+      </p>
+
+      <div class="quote">
+        <blockquote>&ldquo;Before Ben, we basically didn't show up on Google at all. He built us a website, set up the Google profile right, and handled all the listing stuff I don't understand. He did what he said he'd do and got it done on time, which is more than I can say for most people I've hired.&rdquo;</blockquote>
+        <cite>Teddy Lavin &middot; Lavin Landscaping &middot; Glenside, PA</cite>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec-head"><h3>Scope of work</h3></div>
+      <ul class="scope">
+        <li>
+          <span class="l">Website</span>
+          <span class="d">Five pages plus one for each town you cover. Your photos, your jobs, built to load fast on a phone.</span>
+        </li>
+        <li>
+          <span class="l">Google profile</span>
+          <span class="d">Categories set correctly, services written out, service area, hours, photos organized. The largest single lever on whether you appear at all.</span>
+        </li>
+        <li>
+          <span class="l">Listings</span>
+          <span class="d">Your name, address, and phone made identical across Yelp, Bing, Apple Maps, and your trade directories. Google cross-checks these.</span>
+        </li>
+        <li>
+          <span class="l">Review system</span>
+          <span class="d">A one-tap link and a short script your crew sends when a job wraps. This is how review count actually moves.</span>
+        </li>
+        <li>
+          <span class="l">Search Console</span>
+          <span class="d">Verified and indexed, so Google finds the site on purpose instead of by accident.</span>
+        </li>
+        <li>
+          <span class="l">Handoff</span>
+          <span class="d">Every login written down, every account in your name. You can fire me and lose nothing.</span>
+        </li>
+      </ul>
+
+      <div class="totals">
+        <dl>
+          <div class="row big"><dt>Package</dt><dd>$2,750</dd></div>
+          <div class="row"><dt>Deposit</dt><dd>$1,375</dd></div>
+          <div class="row"><dt>Balance at launch</dt><dd>$1,375</dd></div>
+          <div class="row"><dt>Timeline</dt><dd>14 days</dd></div>
+          <div class="row"><dt>Upkeep, optional</dt><dd>$300 / mo</dd></div>
+        </dl>
+        <p class="note">Fixed price, not hourly. If it takes me longer than I planned, that's my problem. Domain runs about $15 a year, billed at cost in your name.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact">
+    <div class="wrap">
+      <p class="eyebrow">Next step</p>
+      <h3>Send me your business name and town.</h3>
+      <p>I'll pull your current search position, check your Google profile, and send back a short report. No charge, and nothing attached to it.</p>
+      <div class="lines">
+        <a href="mailto:bvecchiarelli19@gmail.com">bvecchiarelli19@gmail.com</a>
+        <a href="tel:+12152721185">215-272-1185</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">Benjamin Vecchiarelli &middot; Ambler, PA &middot; Serving Montgomery, Bucks &amp; Union counties</div>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  var t = document.getElementById('ledger');
+  if(!t) return;
+  if(!('IntersectionObserver' in window)){ t.classList.add('marked'); return; }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){ t.classList.add('marked'); io.disconnect(); }
+    });
+  },{threshold:.25});
+  io.observe(t);
+})();
+</script>
+</body>
+</html>
